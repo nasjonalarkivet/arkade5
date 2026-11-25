@@ -27,8 +27,8 @@ namespace Arkivverket.Arkade.Core.Util
         public Dictionary<string, List<long>> Validate(Stream xmlStream, Stream xmlSchemaStream)
         {
             XmlSchema xmlSchema = XmlSchema.Read(xmlSchemaStream, ValidationCallBack);
-            XmlReaderSettings xmlReaderSettings = SetupXmlValidation(new List<XmlSchema> {xmlSchema});
-            Validate(xmlStream, xmlReaderSettings);
+            XmlSchemaSet xmlSchemaSet = SetupXmlValidation(new List<XmlSchema> {xmlSchema});
+            Validate(xmlStream, xmlSchemaSet);
 
             return _validationErrorMessages;
         }
@@ -40,19 +40,20 @@ namespace Arkivverket.Arkade.Core.Util
             foreach (Stream xmlSchemaStream in xmlSchemaStreams)
                 xmlSchemas.Add(XmlSchema.Read(xmlSchemaStream, ValidationCallBack));
 
-            XmlReaderSettings xmlReaderSettings = SetupXmlValidation(xmlSchemas, xmlFileName);
-            Validate(xmlStream, xmlReaderSettings);
+            XmlSchemaSet xmlSchemaSet = SetupXmlValidation(xmlSchemas, xmlFileName);
+            Validate(xmlStream, xmlSchemaSet);
 
             return _validationErrorMessages;
         }
 
-        private void Validate(Stream xmlStream, XmlReaderSettings xmlReaderSettings)
+        private void Validate(Stream xmlStream, XmlSchemaSet xmlSchemaSet)
         {
-            using (XmlReader validationReader = XmlReader.Create(xmlStream, xmlReaderSettings))
+            xmlSchemaSet.Compile();
+
+            using (XmlReader xmlReader = XmlReader.Create(xmlStream))
             {
-                while (validationReader.Read())
-                    if (_validationErrorMessages.Count >= ValidationErrorCountLimit)
-                        break;
+                new RecoveringXmlSchemaValidator(xmlSchemaSet, ValidationCallBack,
+                    () => _validationErrorMessages.Count >= ValidationErrorCountLimit).Validate(xmlReader);
             }
         }
 
@@ -65,12 +66,9 @@ namespace Arkivverket.Arkade.Core.Util
             return Validate(xmlStream, xmlSchemaStreams, xmlUnit.File.Name);
         }
 
-        private XmlReaderSettings SetupXmlValidation(IEnumerable<XmlSchema> xmlSchemas, string xmlFileName = null)
+        private XmlSchemaSet SetupXmlValidation(IEnumerable<XmlSchema> xmlSchemas, string xmlFileName = null)
         {
-            var settings = new XmlReaderSettings();
-            settings.ValidationType = ValidationType.Schema;
-            settings.ValidationFlags |= XmlSchemaValidationFlags.ReportValidationWarnings;
-            settings.ValidationEventHandler += ValidationCallBack;
+            var xmlSchemaSet = new XmlSchemaSet();
 
             xmlFileName = string.IsNullOrWhiteSpace(xmlFileName) ? " " : $" {xmlFileName} ";
 
@@ -79,10 +77,10 @@ namespace Arkivverket.Arkade.Core.Util
                 Log.Information(string.IsNullOrWhiteSpace(xmlSchema.Version)
                     ? $"Validating{xmlFileName}against {xmlSchema.TargetNamespace} with unspecified version."
                     : $"Validating{xmlFileName}against {xmlSchema.TargetNamespace} with version {xmlSchema.Version}.");
-                settings.Schemas.Add(xmlSchema);
+                xmlSchemaSet.Add(xmlSchema);
             }
 
-            return settings;
+            return xmlSchemaSet;
         }
 
         private void ValidationCallBack(object sender, ValidationEventArgs args)
