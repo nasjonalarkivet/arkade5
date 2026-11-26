@@ -3,7 +3,7 @@ using Arkivverket.Arkade.Core.Base.Addml.Definitions;
 using Arkivverket.Arkade.Core.Base.Addml.Processes.Hardcoded;
 using Arkivverket.Arkade.Core.Tests.Base.Addml.Builders;
 using Arkivverket.Arkade.Core.Tests.Testing.Noark5;
-using FluentAssertions;
+using AwesomeAssertions;
 using System.Collections.Generic;
 using System.IO;
 using Xunit;

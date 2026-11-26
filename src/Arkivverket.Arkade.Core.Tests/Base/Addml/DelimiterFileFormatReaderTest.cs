@@ -6,7 +6,7 @@ using Arkivverket.Arkade.Core.Base.Addml;
 using Arkivverket.Arkade.Core.Base.Addml.Definitions;
 using Arkivverket.Arkade.Core.Base.Addml.Definitions.DataTypes;
 using Arkivverket.Arkade.Core.Tests.Base.Addml.Builders;
-using FluentAssertions;
+using AwesomeAssertions;
 using Xunit;
 using Record = Arkivverket.Arkade.Core.Base.Addml.Record;
 

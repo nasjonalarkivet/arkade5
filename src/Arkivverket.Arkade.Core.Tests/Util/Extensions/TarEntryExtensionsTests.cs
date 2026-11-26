@@ -1,5 +1,5 @@
 using Arkivverket.Arkade.Core.Util;
-using FluentAssertions;
+using AwesomeAssertions;
 using ICSharpCode.SharpZipLib.Tar;
 using Xunit;
 

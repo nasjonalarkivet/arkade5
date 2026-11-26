@@ -4,7 +4,7 @@ using Arkivverket.Arkade.Core.Base;
 using Arkivverket.Arkade.Core.ExternalModels.DiasMets;
 using Arkivverket.Arkade.Core.Metadata;
 using Arkivverket.Arkade.Core.Util;
-using FluentAssertions;
+using AwesomeAssertions;
 using Xunit;
 
 namespace Arkivverket.Arkade.Core.Tests.Metadata

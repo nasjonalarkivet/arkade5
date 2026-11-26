@@ -8,7 +8,7 @@ using Arkivverket.Arkade.Core.Base.Archives;
 using Arkivverket.Arkade.Core.Base.Siard;
 using Arkivverket.Arkade.Core.Report;
 using Arkivverket.Arkade.Core.Util.ArchiveFormatValidation;
-using FluentAssertions;
+using AwesomeAssertions;
 using static Arkivverket.Arkade.Core.Resources.OutputFileNames;
 using static Arkivverket.Arkade.Core.Util.ArkadeConstants;
 

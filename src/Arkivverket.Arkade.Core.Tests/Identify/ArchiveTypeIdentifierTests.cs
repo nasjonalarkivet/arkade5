@@ -2,7 +2,7 @@ using System.IO;
 using Arkivverket.Arkade.Core.Base.Archives;
 using Arkivverket.Arkade.Core.Identify;
 using Arkivverket.Arkade.Core.Tests.UnitTestUtilities;
-using FluentAssertions;
+using AwesomeAssertions;
 using Xunit;
 
 namespace Arkivverket.Arkade.Core.Tests.Identify

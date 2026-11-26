@@ -2,7 +2,7 @@ using System;
 using Arkivverket.Arkade.Core.Base;
 using Arkivverket.Arkade.Core.Testing.Noark5.Structure;
 using Arkivverket.Arkade.Core.Tests.Base;
-using FluentAssertions;
+using AwesomeAssertions;
 using Xunit;
 
 namespace Arkivverket.Arkade.Core.Tests.Testing.Noark5.Structure

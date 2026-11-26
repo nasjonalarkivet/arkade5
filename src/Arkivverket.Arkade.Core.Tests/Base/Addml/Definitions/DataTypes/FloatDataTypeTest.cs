@@ -1,5 +1,5 @@
 ﻿using System;
-using FluentAssertions;
+using AwesomeAssertions;
 using Xunit;
 using Arkivverket.Arkade.Core.Base.Addml.Definitions.DataTypes;
 

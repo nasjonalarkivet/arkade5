@@ -4,7 +4,7 @@ using System.Linq;
 using Arkivverket.Arkade.Core.Logging;
 using Arkivverket.Arkade.Core.Util;
 using Arkivverket.Arkade.Core.Util.FileFormatIdentification;
-using FluentAssertions;
+using AwesomeAssertions;
 using Moq;
 using Xunit;
 

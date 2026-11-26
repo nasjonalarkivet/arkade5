@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Arkivverket.Arkade.Core.Logging;
 using Arkivverket.Arkade.Core.Testing.Siard;
-using FluentAssertions;
+using AwesomeAssertions;
 using Moq;
 using Xunit;
 

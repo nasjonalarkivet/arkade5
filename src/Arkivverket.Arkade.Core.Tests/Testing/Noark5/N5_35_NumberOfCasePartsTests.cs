@@ -3,7 +3,7 @@ using System.Linq;
 using Arkivverket.Arkade.Core.Base;
 using Arkivverket.Arkade.Core.Testing;
 using Arkivverket.Arkade.Core.Testing.Noark5;
-using FluentAssertions;
+using AwesomeAssertions;
 using Xunit;
 
 

@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Xml;
 using Arkivverket.Arkade.Core.Base.Addml;
-using FluentAssertions;
+using AwesomeAssertions;
 using Xunit;
 using Arkivverket.Arkade.Core.Util;
 

@@ -7,7 +7,7 @@ using Arkivverket.Arkade.Core.Report;
 using Arkivverket.Arkade.Core.Testing;
 using Arkivverket.Arkade.Core.Tests.Base;
 using Arkivverket.Arkade.Core.Util;
-using FluentAssertions;
+using AwesomeAssertions;
 using Xunit;
 using Location = Arkivverket.Arkade.Core.Testing.Location;
 

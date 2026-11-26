@@ -4,7 +4,7 @@ using System.Globalization;
 using System.IO;
 using Arkivverket.Arkade.Core.Languages;
 using Arkivverket.Arkade.Core.Resources;
-using FluentAssertions;
+using AwesomeAssertions;
 
 namespace Arkivverket.Arkade.CLI.Tests
 {

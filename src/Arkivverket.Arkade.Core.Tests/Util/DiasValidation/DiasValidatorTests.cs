@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Arkivverket.Arkade.Core.Util.ArchiveFormatValidation;
-using FluentAssertions;
+using AwesomeAssertions;
 using ICSharpCode.SharpZipLib.Tar;
 using Xunit;
 using static Arkivverket.Arkade.Core.Util.ArkadeConstants;

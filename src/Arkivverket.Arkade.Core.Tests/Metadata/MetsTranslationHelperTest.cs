@@ -1,5 +1,5 @@
 using Arkivverket.Arkade.Core.Metadata;
-using FluentAssertions;
+using AwesomeAssertions;
 using Xunit;
 
 namespace Arkivverket.Arkade.Core.Tests.Metadata;

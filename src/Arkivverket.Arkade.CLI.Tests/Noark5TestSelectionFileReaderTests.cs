@@ -1,7 +1,7 @@
 ﻿using Xunit;
 using System.Collections.Generic;
 using Arkivverket.Arkade.Core.Util;
-using FluentAssertions;
+using AwesomeAssertions;
 
 namespace Arkivverket.Arkade.CLI.Tests
 {

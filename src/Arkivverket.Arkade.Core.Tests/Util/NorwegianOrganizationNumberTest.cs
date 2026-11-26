@@ -1,6 +1,6 @@
 ﻿using System;
 using Arkivverket.Arkade.Core.Util;
-using FluentAssertions;
+using AwesomeAssertions;
 using Xunit;
 using Assert = Xunit.Assert;
 

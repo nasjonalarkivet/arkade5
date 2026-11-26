@@ -1,8 +1,9 @@
+using System;
 using System.IO;
 using System.Linq;
 using Arkivverket.Arkade.Core.Base;
 using Arkivverket.Arkade.Core.Tests.UnitTestUtilities;
-using FluentAssertions;
+using AwesomeAssertions;
 using Xunit;
 
 namespace Arkivverket.Arkade.Core.Tests.Base.Archives;
@@ -25,7 +26,7 @@ public class DirectoryArchiveContentTest
         _content.GetFile("dokumenter/5000000.pdf").Should().NotBeNull();
         _content.GetFile("5000000.pdf").Should().BeNull();
         _content.GetFile("nonExisting/5000000.pdf").Should().BeNull();
-        _content.Invoking(c => c.GetFile(null)).Should().Throw();
+        _content.Invoking(c => c.GetFile(null)).Should().Throw<Exception>();
     }
 
     [Fact]
@@ -34,7 +35,7 @@ public class DirectoryArchiveContentTest
         _content.GetDirectory("dokumenter").Should().NotBeNull();
         _content.GetDirectory("nonExisting").Should().BeNull();
         _content.GetDirectory("nonExisting/dokumenter").Should().BeNull();
-        _content.Invoking(c => c.GetDirectory(null)).Should().Throw();
+        _content.Invoking(c => c.GetDirectory(null)).Should().Throw<Exception>();
     }
 
     [Fact]

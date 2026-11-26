@@ -9,7 +9,7 @@ using Arkivverket.Arkade.Core.Languages;
 using Arkivverket.Arkade.Core.Metadata;
 using Arkivverket.Arkade.Core.Resources;
 using Xunit;
-using FluentAssertions;
+using AwesomeAssertions;
 
 namespace Arkivverket.Arkade.CLI.Tests
 {

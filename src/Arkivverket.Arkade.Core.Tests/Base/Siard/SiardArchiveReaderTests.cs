@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using Arkivverket.Arkade.Core.ExternalModels.Metadata;
 using Arkivverket.Arkade.Core.Util;
-using FluentAssertions;
+using AwesomeAssertions;
 
 namespace Arkivverket.Arkade.Core.Tests.Base.Siard
 {

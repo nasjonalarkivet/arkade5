@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using Arkivverket.Arkade.Core.Util.ArchiveFormatValidation;
-using FluentAssertions;
+using AwesomeAssertions;
 using Xunit;
 
 namespace Arkivverket.Arkade.Core.Tests.Util.FormatValidation

@@ -3,7 +3,7 @@ using System.Text;
 using Xunit;
 using Arkivverket.Arkade.Core.Base.Addml.Definitions;
 using Arkivverket.Arkade.Core.Tests.Base.Addml.Builders;
-using FluentAssertions;
+using AwesomeAssertions;
 using System.IO;
 
 namespace Arkivverket.Arkade.Core.Tests.Base.Addml

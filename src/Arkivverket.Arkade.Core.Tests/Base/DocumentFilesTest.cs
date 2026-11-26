@@ -3,7 +3,7 @@ using System.IO;
 using System.Text;
 using Arkivverket.Arkade.Core.Base;
 using Arkivverket.Arkade.Core.Tests.UnitTestUtilities;
-using FluentAssertions;
+using AwesomeAssertions;
 using ICSharpCode.SharpZipLib.Tar;
 using Xunit;
 

@@ -1,5 +1,5 @@
 ﻿using Arkivverket.Arkade.Core.Base.Addml.Definitions;
-using FluentAssertions;
+using AwesomeAssertions;
 using Xunit;
 
 namespace Arkivverket.Arkade.Core.Tests.Base.Addml

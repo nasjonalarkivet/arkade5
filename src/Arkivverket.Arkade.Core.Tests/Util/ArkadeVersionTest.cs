@@ -1,7 +1,7 @@
 ﻿using System;
 using Xunit;
 using Arkivverket.Arkade.Core.Util;
-using FluentAssertions;
+using AwesomeAssertions;
 using System.Text.RegularExpressions;
 using Moq;
 

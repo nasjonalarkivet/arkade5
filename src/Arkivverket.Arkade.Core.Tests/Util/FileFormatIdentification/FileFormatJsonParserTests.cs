@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using Xunit;
 using Arkivverket.Arkade.Core.Util.FileFormatIdentification;
-using FluentAssertions;
+using AwesomeAssertions;
 
 namespace Arkivverket.Arkade.Core.Tests.Util.FileFormatIdentification
 {

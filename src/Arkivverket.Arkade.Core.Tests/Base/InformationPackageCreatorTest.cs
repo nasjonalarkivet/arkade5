@@ -11,7 +11,7 @@ using Arkivverket.Arkade.Core.Metadata;
 using Arkivverket.Arkade.Core.Resources;
 using Arkivverket.Arkade.Core.Tests.UnitTestUtilities;
 using Arkivverket.Arkade.Core.Util;
-using FluentAssertions;
+using AwesomeAssertions;
 using System.Formats.Tar;
 using Xunit;
 

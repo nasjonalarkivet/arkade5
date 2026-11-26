@@ -2,7 +2,7 @@
 using System;
 using System.IO;
 using System.Xml.Serialization;
-using FluentAssertions;
+using AwesomeAssertions;
 using Arkivverket.Arkade.Core.Base;
 
 namespace Arkivverket.Arkade.Core.Tests.Logging

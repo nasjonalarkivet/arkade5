@@ -1,5 +1,5 @@
 using Arkivverket.Arkade.Core.Testing.Siard;
-using FluentAssertions;
+using AwesomeAssertions;
 using Xunit;
 
 namespace Arkivverket.Arkade.Core.Tests.Testing.Siard;

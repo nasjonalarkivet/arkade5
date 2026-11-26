@@ -5,7 +5,7 @@ using System.Text;
 using Arkivverket.Arkade.Core.Tests.Testing.Noark5;
 using Arkivverket.Arkade.Core.Util;
 using Xunit;
-using FluentAssertions;
+using AwesomeAssertions;
 
 namespace Arkivverket.Arkade.Core.Tests.Util
 {
