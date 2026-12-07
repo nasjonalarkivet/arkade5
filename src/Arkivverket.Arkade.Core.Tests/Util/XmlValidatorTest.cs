@@ -129,5 +129,39 @@ namespace Arkivverket.Arkade.Core.Tests.Util
             validationErrorMessages.Should().ContainSingle().Which.Value.Should().HaveCount(1001);
         }
 
+        [Fact]
+        public void ShouldValidateTheWholeFileWhenTheLimitOfDistinctErrorMessagesIsReached()
+        {
+            const int folderCount = 150;
+            const string dates = "<opprettetDato>2020-01-01T00:00:00</opprettetDato><opprettetAv>Testbruker</opprettetAv>" +
+                                 "<avsluttetDato>2020-01-01T00:00:00</avsluttetDato><avsluttetAv>Testbruker</avsluttetAv>";
+
+            var arkivstrukturXml = new StringBuilder(
+                "<arkiv xmlns=\"http://www.arkivverket.no/standarder/noark5/arkivstruktur\">" +
+                $"<systemID>00000000-0000-0000-0000-000000000001</systemID><tittel>Testarkiv</tittel>{dates}" +
+                "<arkivskaper><arkivskaperID>1</arkivskaperID><arkivskaperNavn>Testarkivskaper</arkivskaperNavn></arkivskaper>" +
+                "<arkivdel><systemID>00000000-0000-0000-0000-000000000002</systemID><tittel>Testarkivdel</tittel>" +
+                $"<arkivdelstatus>Avsluttet periode</arkivdelstatus>{dates}");
+
+            // Each folder lacks mappeID (the same error message every time) and has an invalid date (a different
+            // error message every time)
+            for (var i = 0; i < folderCount; i++)
+                arkivstrukturXml.Append("<mappe><systemID>00000000-0000-0000-0000-000000000003</systemID>" +
+                                        $"<tittel>Testmappe</tittel><opprettetDato>INVALID-DATE-{i}</opprettetDato>" +
+                                        "<opprettetAv>Testbruker</opprettetAv></mappe>");
+            arkivstrukturXml.Append("</arkivdel></arkiv>");
+
+            Stream arkivstrukturXsd = ResourceUtil.GetResourceAsStream(ArkadeConstants.ArkivstrukturXsdResource);
+            Stream metadatakatalogXsd = ResourceUtil.GetResourceAsStream(ArkadeConstants.MetadatakatalogXsdResource);
+
+            Dictionary<string, List<long>> validationErrorMessages =
+                new XmlValidator().Validate(new MemoryStream(Encoding.UTF8.GetBytes(arkivstrukturXml.ToString())),
+                    new[] { arkivstrukturXsd, metadatakatalogXsd }, ArkadeConstants.ArkivstrukturXmlFileName);
+
+            validationErrorMessages.Should().HaveCount(100);
+            validationErrorMessages.Should().ContainSingle(error => error.Key.Contains("'mappeID'"))
+                .Which.Value.Should().HaveCount(folderCount);
+        }
+
     }
 }

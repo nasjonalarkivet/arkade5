@@ -52,8 +52,7 @@ namespace Arkivverket.Arkade.Core.Util
 
             using (XmlReader xmlReader = XmlReader.Create(xmlStream))
             {
-                new RecoveringXmlSchemaValidator(xmlSchemaSet, ValidationCallBack,
-                    () => _validationErrorMessages.Count >= ValidationErrorCountLimit).Validate(xmlReader);
+                new RecoveringXmlSchemaValidator(xmlSchemaSet, ValidationCallBack).Validate(xmlReader);
             }
         }
 
@@ -87,7 +86,7 @@ namespace Arkivverket.Arkade.Core.Util
         {
             if (_validationErrorMessages.ContainsKey(args.Message))
                 _validationErrorMessages[args.Message].Add(args.Exception.LineNumber);
-            else
+            else if (_validationErrorMessages.Count < ValidationErrorCountLimit)
                 _validationErrorMessages.Add(args.Message, new List<long>{args.Exception.LineNumber});
         }
     }

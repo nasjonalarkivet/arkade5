@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Xml;
@@ -25,15 +24,12 @@ namespace Arkivverket.Arkade.Core.Util
 
         private readonly XmlSchemaSet _schemas;
         private readonly ValidationEventHandler _validationEventHandler;
-        private readonly Func<bool> _shouldStop;
         private int _errorCount;
 
-        public RecoveringXmlSchemaValidator(XmlSchemaSet schemas, ValidationEventHandler validationEventHandler,
-            Func<bool> shouldStop)
+        public RecoveringXmlSchemaValidator(XmlSchemaSet schemas, ValidationEventHandler validationEventHandler)
         {
             _schemas = schemas;
             _validationEventHandler = validationEventHandler;
-            _shouldStop = shouldStop;
         }
 
         public void Validate(XmlReader reader)
@@ -107,9 +103,6 @@ namespace Arkivverket.Arkade.Core.Util
                         validator.ValidateWhitespace(reader.Value);
                         break;
                 }
-
-                if (_shouldStop())
-                    return;
             } while (!(openElements.Count == 0 && reader.Depth == startDepth) && reader.Read());
 
             validator.EndValidation();
