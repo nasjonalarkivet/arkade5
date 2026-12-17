@@ -32,8 +32,7 @@ namespace Arkivverket.Arkade.Core.Base
 
         public int FindNumberOfErrors()
         {
-            return TestsResults.Count(r => r.IsError()) +
-                   TestsResults.Where(r => r.IsErrorGroup()).Sum(r => r.GroupErrors) +
+            return TestsResults.Sum(r => r.NumberOfErrors) +
                    TestResultSets.Sum(testResultSet => testResultSet.FindNumberOfErrors());
         }
 

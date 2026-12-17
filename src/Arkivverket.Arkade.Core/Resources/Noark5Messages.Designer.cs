@@ -1017,5 +1017,50 @@ namespace Arkivverket.Arkade.Core.Resources {
                 return ResourceManager.GetString("ValidateStructureFileExists_FileMissing", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ({0} deviations, e.g. {1}).
+        /// </summary>
+        public static string XmlValidationErrorGroupExampleValues {
+            get {
+                return ResourceManager.GetString("XmlValidationErrorGroupExampleValues", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ({0} deviations).
+        /// </summary>
+        public static string XmlValidationErrorGroupNoValues {
+            get {
+                return ResourceManager.GetString("XmlValidationErrorGroupNoValues", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ({0} deviations, all with the value {1}).
+        /// </summary>
+        public static string XmlValidationErrorGroupOneValue {
+            get {
+                return ResourceManager.GetString("XmlValidationErrorGroupOneValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ({0} deviations, with the values {1} and {2}).
+        /// </summary>
+        public static string XmlValidationErrorGroupTwoValues {
+            get {
+                return ResourceManager.GetString("XmlValidationErrorGroupTwoValues", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} deviations of other kinds are not shown..
+        /// </summary>
+        public static string XmlValidationErrorsOfOtherKindsNotShown {
+            get {
+                return ResourceManager.GetString("XmlValidationErrorsOfOtherKindsNotShown", resourceCulture);
+            }
+        }
     }
 }

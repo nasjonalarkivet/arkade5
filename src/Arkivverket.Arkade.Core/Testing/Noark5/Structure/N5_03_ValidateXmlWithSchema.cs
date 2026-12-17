@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Arkivverket.Arkade.Core.Base;
 using Arkivverket.Arkade.Core.Base.Archives;
 using Arkivverket.Arkade.Core.Base.Noark5;
@@ -13,6 +14,9 @@ namespace Arkivverket.Arkade.Core.Testing.Noark5.Structure
         private readonly TestId _id = new TestId(TestId.TestKind.Noark5, 3);
 
         private readonly List<TestResult> _testResults = new List<TestResult>();
+
+        // Placed first, so that the report's limit for results shown per test never hides them
+        private readonly List<TestResult> _notShownErrorResults = new();
 
         public override TestId GetId()
         {
@@ -28,7 +32,7 @@ namespace Arkivverket.Arkade.Core.Testing.Noark5.Structure
         {
             return new()
             {
-                TestsResults = _testResults
+                TestsResults = _notShownErrorResults.Concat(_testResults).ToList()
             };
         }
 
@@ -46,11 +50,11 @@ namespace Arkivverket.Arkade.Core.Testing.Noark5.Structure
 
             string fileName = GetFileNameForReport(archiveXmlUnit);
 
-            Dictionary<string, List<long>> validationErrorMessages;
+            XmlValidationResult validationResult;
 
             try
             {
-                validationErrorMessages = new XmlValidator().Validate(archiveXmlUnit);
+                validationResult = new XmlValidator().Validate(archiveXmlUnit);
             }
             catch (Exception exception)
             {
@@ -60,8 +64,36 @@ namespace Arkivverket.Arkade.Core.Testing.Noark5.Structure
                 );
             }
 
-            foreach ((string errorMessage, List<long> errorLocations) in validationErrorMessages)
-                _testResults.Add(new TestResult(ResultType.Error, new Location(fileName, errorLocations), errorMessage));
+            if (validationResult.NumberOfErrorsOfOtherKinds > 0)
+                _notShownErrorResults.Add(new TestResult(ResultType.ErrorGroup, new Location(fileName),
+                    string.Format(Noark5Messages.XmlValidationErrorsOfOtherKindsNotShown,
+                        validationResult.NumberOfErrorsOfOtherKinds),
+                    validationResult.NumberOfErrorsOfOtherKinds));
+
+            foreach (XmlValidationErrorGroup errorGroup in validationResult.ErrorGroups)
+                _testResults.Add(new TestResult(ResultType.Error, new Location(fileName, errorGroup.LineNumbers),
+                    Describe(errorGroup), errorGroup.NumberOfErrors));
+        }
+
+        internal static string Describe(XmlValidationErrorGroup errorGroup)
+        {
+            if (errorGroup.NumberOfErrors == 1)
+                return errorGroup.FirstMessage;
+
+            List<string> values = errorGroup.ExampleValues.Select(value => $"'{value}'").ToList();
+
+            string numberOfErrorsAndValues = values.Count switch
+            {
+                0 => string.Format(Noark5Messages.XmlValidationErrorGroupNoValues, errorGroup.NumberOfErrors),
+                1 => string.Format(Noark5Messages.XmlValidationErrorGroupOneValue, errorGroup.NumberOfErrors,
+                    values[0]),
+                2 => string.Format(Noark5Messages.XmlValidationErrorGroupTwoValues, errorGroup.NumberOfErrors,
+                    values[0], values[1]),
+                _ => string.Format(Noark5Messages.XmlValidationErrorGroupExampleValues, errorGroup.NumberOfErrors,
+                    string.Join(", ", values)),
+            };
+
+            return $"{errorGroup.MessageWithoutValue} {numberOfErrorsAndValues}";
         }
 
         private void ReportFallbackOnBuiltInSchemas(ArchiveXmlUnit archiveXmlUnit)

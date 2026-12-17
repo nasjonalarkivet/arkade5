@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -18,9 +19,9 @@ namespace Arkivverket.Arkade.Core.Tests.Util
         [Fact]
         public void ShouldNotCreateErrorsIfXmlDoesValidateAgainstSchema()
         {
-            var validationErrorMessages = new XmlValidator().Validate(_addml, _addmlXsd);
+            XmlValidationResult validationResult = new XmlValidator().Validate(_addml, _addmlXsd);
 
-            validationErrorMessages.Count.Should().Be(0);
+            validationResult.ErrorGroups.Should().BeEmpty();
         }
 
         [Fact]
@@ -28,9 +29,9 @@ namespace Arkivverket.Arkade.Core.Tests.Util
         {
             var invalidAddml = _addml.Replace("dataset", "datasett");
 
-            var validationErrorMessages = new XmlValidator().Validate(invalidAddml, _addmlXsd);
+            XmlValidationResult validationResult = new XmlValidator().Validate(invalidAddml, _addmlXsd);
 
-            validationErrorMessages.Keys.First().Should().Contain("datasett");
+            validationResult.ErrorGroups.First().MessageWithoutValue.Should().Contain("datasett");
         }
 
         [Fact]
@@ -41,19 +42,19 @@ namespace Arkivverket.Arkade.Core.Tests.Util
             Stream arkivstrukturXsd = ResourceUtil.GetResourceAsStream(ArkadeConstants.ArkivstrukturXsdResource);
             Stream metadatakatalogXsd = ResourceUtil.GetResourceAsStream(ArkadeConstants.MetadatakatalogXsdResource);
 
-            Dictionary<string, List<long>> validationErrorMessages =
+            XmlValidationResult validationResult =
                 new XmlValidator().Validate(arkivstrukturXmlWithErrors, new[] { arkivstrukturXsd, metadatakatalogXsd },
                     ArkadeConstants.ArkivstrukturXmlFileName);
 
-            validationErrorMessages.Count.Should().Be(2);
+            validationResult.ErrorGroups.Count.Should().Be(2);
 
-            KeyValuePair<string, List<long>> firstError = validationErrorMessages.First();
-            bool firstErrorIsUnique = firstError.Value.Count == 1;
+            XmlValidationErrorGroup firstError = validationResult.ErrorGroups.First();
+            bool firstErrorIsUnique = firstError.NumberOfErrors == 1;
 
             firstErrorIsUnique.Should().BeTrue();
 
-            KeyValuePair<string, List<long>> secondError = validationErrorMessages.Last();
-            bool secondErrorIsNotUniqueAndShouldThereforeBeGrouped = secondError.Value.Count > 1;
+            XmlValidationErrorGroup secondError = validationResult.ErrorGroups.Last();
+            bool secondErrorIsNotUniqueAndShouldThereforeBeGrouped = secondError.NumberOfErrors > 1;
 
             secondErrorIsNotUniqueAndShouldThereforeBeGrouped.Should().BeTrue();
         }
@@ -87,15 +88,15 @@ namespace Arkivverket.Arkade.Core.Tests.Util
             Stream arkivstrukturXsd = ResourceUtil.GetResourceAsStream(ArkadeConstants.ArkivstrukturXsdResource);
             Stream metadatakatalogXsd = ResourceUtil.GetResourceAsStream(ArkadeConstants.MetadatakatalogXsdResource);
 
-            Dictionary<string, List<long>> validationErrorMessages =
+            XmlValidationResult validationResult =
                 new XmlValidator().Validate(new MemoryStream(Encoding.UTF8.GetBytes(arkivstrukturXml)),
                     new[] { arkivstrukturXsd, metadatakatalogXsd }, ArkadeConstants.ArkivstrukturXmlFileName);
 
-            validationErrorMessages.Should().HaveCount(2);
-            validationErrorMessages.Should().ContainSingle(error => error.Key.Contains("'avsluttetAv'"))
-                .Which.Value.Should().Equal(6);
-            validationErrorMessages.Should().ContainSingle(error => error.Key.Contains("'INVALID-DATE'"))
-                .Which.Value.Should().Equal(15);
+            validationResult.ErrorGroups.Should().HaveCount(2);
+            validationResult.ErrorGroups.Should().ContainSingle(error => error.FirstMessage.Contains("'avsluttetAv'"))
+                .Which.LineNumbers.Should().Equal(6);
+            validationResult.ErrorGroups.Should().ContainSingle(error => error.FirstMessage.Contains("'INVALID-DATE'"))
+                .Which.LineNumbers.Should().Equal(15);
         }
 
         [Fact]
@@ -122,17 +123,57 @@ namespace Arkivverket.Arkade.Core.Tests.Util
             Stream arkivstrukturXsd = ResourceUtil.GetResourceAsStream(ArkadeConstants.ArkivstrukturXsdResource);
             Stream metadatakatalogXsd = ResourceUtil.GetResourceAsStream(ArkadeConstants.MetadatakatalogXsdResource);
 
-            Dictionary<string, List<long>> validationErrorMessages =
+            XmlValidationResult validationResult =
                 new XmlValidator().Validate(new MemoryStream(Encoding.UTF8.GetBytes(arkivstrukturXml.ToString())),
                     new[] { arkivstrukturXsd, metadatakatalogXsd }, ArkadeConstants.ArkivstrukturXmlFileName);
 
-            validationErrorMessages.Should().ContainSingle().Which.Value.Should().HaveCount(1001);
+            validationResult.ErrorGroups.Should().ContainSingle().Which.LineNumbers.Should().HaveCount(1001);
         }
 
         [Fact]
-        public void ShouldValidateTheWholeFileWhenTheLimitOfDistinctErrorMessagesIsReached()
+        public void ShouldGroupErrorsThatDifferOnlyInTheInvalidValue()
+        {
+            XmlValidationResult validationResult = ValidateArkivstrukturWithFolders(
+                "INVALID-DATE-1", "INVALID-DATE-2", "INVALID-DATE-1", "INVALID-DATE-3", "INVALID-DATE-4");
+
+            XmlValidationErrorGroup errorGroup = validationResult.ErrorGroups.Should().ContainSingle().Which;
+            errorGroup.NumberOfErrors.Should().Be(5);
+            errorGroup.MessageWithoutValue.Should().NotContain("INVALID-DATE");
+            errorGroup.FirstMessage.Should().Contain("'INVALID-DATE-1'");
+            errorGroup.ExampleValues.Should().Equal("INVALID-DATE-1", "INVALID-DATE-2", "INVALID-DATE-3");
+        }
+
+        [Fact]
+        public void ShouldGroupErrorsWhoseInvalidValuesDifferOnlyInWhiteSpace()
+        {
+            XmlValidationResult validationResult = ValidateArkivstrukturWithFolders(
+                "INVALID-DATE", "  INVALID-DATE  ", "INVALID-\n  DATE");
+
+            XmlValidationErrorGroup errorGroup = validationResult.ErrorGroups.Should().ContainSingle().Which;
+            errorGroup.NumberOfErrors.Should().Be(3);
+            errorGroup.MessageWithoutValue.Should().NotContain("INVALID");
+            errorGroup.ExampleValues.Should().Equal("INVALID-DATE", "INVALID- DATE");
+        }
+
+        [Fact]
+        public void ShouldValidateTheWholeFileWhenTheLimitOfErrorGroupsIsReached()
         {
             const int folderCount = 150;
+
+            // Each folder has an element of its own unknown name (a new kind of error every time) and an invalid date
+            // (the same kind of error every time)
+            XmlValidationResult validationResult = ValidateArkivstrukturWithFolders(Enumerable.Range(0, folderCount)
+                .Select(i => $"INVALID-DATE-{i}").ToArray(), i => $"<ukjent{i}/>");
+
+            validationResult.ErrorGroups.Should().HaveCount(100);
+            validationResult.ErrorGroups.Should().ContainSingle(error => error.MessageWithoutValue.Contains("DateTime"))
+                .Which.NumberOfErrors.Should().Be(folderCount);
+            validationResult.NumberOfErrorsOfOtherKinds.Should().Be(folderCount - 99);
+        }
+
+        private static XmlValidationResult ValidateArkivstrukturWithFolders(string[] folderCreationDates,
+            Func<int, string> extraFolderContent)
+        {
             const string dates = "<opprettetDato>2020-01-01T00:00:00</opprettetDato><opprettetAv>Testbruker</opprettetAv>" +
                                  "<avsluttetDato>2020-01-01T00:00:00</avsluttetDato><avsluttetAv>Testbruker</avsluttetAv>";
 
@@ -143,24 +184,24 @@ namespace Arkivverket.Arkade.Core.Tests.Util
                 "<arkivdel><systemID>00000000-0000-0000-0000-000000000002</systemID><tittel>Testarkivdel</tittel>" +
                 $"<arkivdelstatus>Avsluttet periode</arkivdelstatus>{dates}");
 
-            // Each folder lacks mappeID (the same error message every time) and has an invalid date (a different
-            // error message every time)
-            for (var i = 0; i < folderCount; i++)
+            for (var i = 0; i < folderCreationDates.Length; i++)
                 arkivstrukturXml.Append("<mappe><systemID>00000000-0000-0000-0000-000000000003</systemID>" +
-                                        $"<tittel>Testmappe</tittel><opprettetDato>INVALID-DATE-{i}</opprettetDato>" +
-                                        "<opprettetAv>Testbruker</opprettetAv></mappe>");
+                                        $"<mappeID>{i}</mappeID>{extraFolderContent?.Invoke(i)}<tittel>Testmappe</tittel>" +
+                                        $"<opprettetDato>{folderCreationDates[i]}</opprettetDato>" +
+                                        "<opprettetAv>Testbruker</opprettetAv><avsluttetDato>2020-01-01T00:00:00</avsluttetDato>" +
+                                        "<avsluttetAv>Testbruker</avsluttetAv></mappe>");
             arkivstrukturXml.Append("</arkivdel></arkiv>");
 
             Stream arkivstrukturXsd = ResourceUtil.GetResourceAsStream(ArkadeConstants.ArkivstrukturXsdResource);
             Stream metadatakatalogXsd = ResourceUtil.GetResourceAsStream(ArkadeConstants.MetadatakatalogXsdResource);
 
-            Dictionary<string, List<long>> validationErrorMessages =
-                new XmlValidator().Validate(new MemoryStream(Encoding.UTF8.GetBytes(arkivstrukturXml.ToString())),
-                    new[] { arkivstrukturXsd, metadatakatalogXsd }, ArkadeConstants.ArkivstrukturXmlFileName);
+            return new XmlValidator().Validate(new MemoryStream(Encoding.UTF8.GetBytes(arkivstrukturXml.ToString())),
+                new[] { arkivstrukturXsd, metadatakatalogXsd }, ArkadeConstants.ArkivstrukturXmlFileName);
+        }
 
-            validationErrorMessages.Should().HaveCount(100);
-            validationErrorMessages.Should().ContainSingle(error => error.Key.Contains("'mappeID'"))
-                .Which.Value.Should().HaveCount(folderCount);
+        private static XmlValidationResult ValidateArkivstrukturWithFolders(params string[] folderCreationDates)
+        {
+            return ValidateArkivstrukturWithFolders(folderCreationDates, null);
         }
 
     }

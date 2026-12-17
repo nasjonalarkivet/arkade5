@@ -63,6 +63,7 @@ namespace Arkivverket.Arkade.Core.Report
         public ResultType? ResultType { get; set; }
         public Location Location { get; set; }
         public string Message { get; set; }
+        public int NumberOfErrors { get; set; }
     }
 
     public class Location

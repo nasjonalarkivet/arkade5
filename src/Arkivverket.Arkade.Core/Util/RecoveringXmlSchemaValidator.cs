@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Xml;
 using System.Xml.Schema;
 
@@ -23,10 +25,16 @@ namespace Arkivverket.Arkade.Core.Util
         private const int MaxRecoveryDepth = 1000;
 
         private readonly XmlSchemaSet _schemas;
-        private readonly ValidationEventHandler _validationEventHandler;
+        private readonly Action<ValidationEventArgs, string> _validationEventHandler;
         private int _errorCount;
 
-        public RecoveringXmlSchemaValidator(XmlSchemaSet schemas, ValidationEventHandler validationEventHandler)
+        // The attribute value or element text being validated, for the validation event handler
+        private string _validatedValue;
+
+        /// <param name="validationEventHandler">
+        /// Receives each validation event along with the attribute value or element text being validated, or null.
+        /// </param>
+        public RecoveringXmlSchemaValidator(XmlSchemaSet schemas, Action<ValidationEventArgs, string> validationEventHandler)
         {
             _schemas = schemas;
             _validationEventHandler = validationEventHandler;
@@ -83,23 +91,24 @@ namespace Arkivverket.Arkade.Core.Util
                             validator.SkipToEndElement(null);
                         }
                         else if (isEmptyElement)
-                            validator.ValidateEndElement(null);
+                            ValidateEndElement(validator, string.Empty);
                         else
                             openElements.Push(new OpenElement(schemaInfo.SchemaType));
                         break;
 
                     case XmlNodeType.EndElement:
-                        validator.ValidateEndElement(null);
-                        openElements.Pop();
+                        ValidateEndElement(validator, openElements.Pop().Text?.ToString());
                         break;
 
                     case XmlNodeType.Text:
                     case XmlNodeType.CDATA:
+                        openElements.Peek().Text?.Append(reader.Value);
                         validator.ValidateText(reader.Value);
                         break;
 
                     case XmlNodeType.Whitespace:
                     case XmlNodeType.SignificantWhitespace:
+                        openElements.Peek().Text?.Append(reader.Value);
                         validator.ValidateWhitespace(reader.Value);
                         break;
                 }
@@ -108,7 +117,14 @@ namespace Arkivverket.Arkade.Core.Util
             validator.EndValidation();
         }
 
-        private static void ValidateStartTag(XmlSchemaValidator validator, XmlReader reader, XmlSchemaInfo schemaInfo)
+        private void ValidateEndElement(XmlSchemaValidator validator, string text)
+        {
+            _validatedValue = text;
+            validator.ValidateEndElement(null);
+            _validatedValue = null;
+        }
+
+        private void ValidateStartTag(XmlSchemaValidator validator, XmlReader reader, XmlSchemaInfo schemaInfo)
         {
             validator.ValidateElement(reader.LocalName, reader.NamespaceURI, schemaInfo,
                 reader.GetAttribute("type", XmlSchema.InstanceNamespace),
@@ -120,7 +136,11 @@ namespace Arkivverket.Arkade.Core.Util
                 do
                 {
                     if (reader.NamespaceURI != XmlNamespaces)
+                    {
+                        _validatedValue = reader.Value;
                         validator.ValidateAttribute(reader.LocalName, reader.NamespaceURI, reader.Value, null);
+                        _validatedValue = null;
+                    }
                 } while (reader.MoveToNextAttribute());
 
                 reader.MoveToElement();
@@ -174,7 +194,7 @@ namespace Arkivverket.Arkade.Core.Util
             if (args.Severity == XmlSeverityType.Error)
                 _errorCount++;
 
-            _validationEventHandler(sender, args);
+            _validationEventHandler(args, _validatedValue);
         }
 
         private sealed class OpenElement
@@ -182,9 +202,15 @@ namespace Arkivverket.Arkade.Core.Util
             public XmlSchemaType Type { get; }
             public bool IsContentAbandoned { get; set; }
 
+            // Collected only for text-only content, the content a value error can concern
+            public StringBuilder Text { get; }
+
             public OpenElement(XmlSchemaType type)
             {
                 Type = type;
+
+                if (type is XmlSchemaSimpleType or XmlSchemaComplexType { ContentType: XmlSchemaContentType.TextOnly })
+                    Text = new StringBuilder();
             }
         }
     }

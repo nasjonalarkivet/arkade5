@@ -439,4 +439,19 @@ Generert:  {2}</value>
 Dokumentert: {1}
 Faktisk: {2}</value>
   </data>
+  <data name="XmlValidationErrorGroupExampleValues" xml:space="preserve">
+    <value>({0} avvik, f.eks. {1})</value>
+  </data>
+  <data name="XmlValidationErrorGroupNoValues" xml:space="preserve">
+    <value>({0} avvik)</value>
+  </data>
+  <data name="XmlValidationErrorGroupOneValue" xml:space="preserve">
+    <value>({0} avvik, alle med verdien {1})</value>
+  </data>
+  <data name="XmlValidationErrorGroupTwoValues" xml:space="preserve">
+    <value>({0} avvik, med verdiene {1} og {2})</value>
+  </data>
+  <data name="XmlValidationErrorsOfOtherKindsNotShown" xml:space="preserve">
+    <value>{0} avvik av andre typer vises ikke.</value>
+  </data>
 </root>

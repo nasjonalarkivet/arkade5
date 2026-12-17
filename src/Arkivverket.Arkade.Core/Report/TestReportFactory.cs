@@ -102,6 +102,7 @@ namespace Arkivverket.Arkade.Core.Report
             {
                 ResultType = testResult.Result,
                 Message = testResult.Message,
+                NumberOfErrors = testResult.NumberOfErrors,
                 Location = new Location
                 {
                     String = testResult.Location.ToString(),

@@ -442,4 +442,19 @@ Generated: {2}</value>
 Documented: {1}
 Actual: {2}</value>
   </data>
+  <data name="XmlValidationErrorGroupExampleValues" xml:space="preserve">
+    <value>({0} deviations, e.g. {1})</value>
+  </data>
+  <data name="XmlValidationErrorGroupNoValues" xml:space="preserve">
+    <value>({0} deviations)</value>
+  </data>
+  <data name="XmlValidationErrorGroupOneValue" xml:space="preserve">
+    <value>({0} deviations, all with the value {1})</value>
+  </data>
+  <data name="XmlValidationErrorGroupTwoValues" xml:space="preserve">
+    <value>({0} deviations, with the values {1} and {2})</value>
+  </data>
+  <data name="XmlValidationErrorsOfOtherKindsNotShown" xml:space="preserve">
+    <value>{0} deviations of other kinds are not shown.</value>
+  </data>
 </root>
