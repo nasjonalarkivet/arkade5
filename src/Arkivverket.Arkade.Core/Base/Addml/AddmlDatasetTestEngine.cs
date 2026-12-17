@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Arkivverket.Arkade.Core.Base.Addml.Definitions;
@@ -131,9 +132,13 @@ namespace Arkivverket.Arkade.Core.Base.Addml
 
                 if (numberOfRecordsWithFieldDelimiterError > 0)
                 {
+                    // The records reported individually above are already counted as errors
+                    int numberOfRecordsNotReportedIndividually = numberOfRecordsWithFieldDelimiterError -
+                        Math.Min(numberOfRecordsWithFieldDelimiterError, MaxNumberOfSingleReportedFieldDelimiterErrors);
+
                     _testResultsFailedRecordsList.Add(new TestResult(ResultType.ErrorGroup, new Location(file.GetName()),
                         string.Format(AddmlMessages.TotalAmountOfRecordsWithFieldDelimiterErrorResultText, numberOfRecordsWithFieldDelimiterError),
-                        numberOfRecordsWithFieldDelimiterError)
+                        numberOfRecordsNotReportedIndividually)
                     );
                 }
 

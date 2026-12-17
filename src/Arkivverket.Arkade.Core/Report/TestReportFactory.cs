@@ -71,7 +71,7 @@ namespace Arkivverket.Arkade.Core.Report
                     TestDescription = testRun.TestDescription,
                     ResultSet = GetResultSet(testRun.TestResults),
                     HasResults = testRun.TestResults.GetNumberOfResults() > 0,
-                    NumberOfErrors = testRun.TestResults.GetErrorResults().Count.ToString(),
+                    NumberOfErrors = testRun.FindNumberOfErrors().ToString(),
                 })
                 .ToList();
         }
