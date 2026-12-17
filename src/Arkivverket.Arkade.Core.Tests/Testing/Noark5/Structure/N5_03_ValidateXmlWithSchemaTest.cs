@@ -139,6 +139,21 @@ namespace Arkivverket.Arkade.Core.Tests.Testing.Noark5.Structure
             N5_03_ValidateXmlWithSchema.Describe(errorGroup).Should().Be($"The value is invalid. {expectedSummary}");
         }
 
+        [Fact]
+        public void GroupsOfErrorsOfTheSameKindAreOrderedNextToEachOther()
+        {
+            XmlValidationErrorGroup[] errorGroups =
+            {
+                new("The 'a' element is invalid - The value is not a valid date.", ""),
+                new("The element 'b' has invalid child element 'c'.", ""),
+                new("The 'd' element is invalid - The value is not a valid date.", ""),
+                new("The element 'e' has invalid child element 'f'.", ""),
+            };
+
+            N5_03_ValidateXmlWithSchema.OrderByKindOfError(errorGroups).Should()
+                .Equal(errorGroups[0], errorGroups[2], errorGroups[1], errorGroups[3]);
+        }
+
         private static string ArkivstrukturWithUnknownElements(int folderCount)
         {
             const string dates = "<opprettetDato>2020-01-01T00:00:00</opprettetDato><opprettetAv>Testbruker</opprettetAv>" +

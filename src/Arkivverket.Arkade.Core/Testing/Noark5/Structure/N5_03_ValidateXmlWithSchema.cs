@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Arkivverket.Arkade.Core.Base;
 using Arkivverket.Arkade.Core.Base.Archives;
 using Arkivverket.Arkade.Core.Base.Noark5;
@@ -12,6 +13,8 @@ namespace Arkivverket.Arkade.Core.Testing.Noark5.Structure
     public class N5_03_ValidateXmlWithSchema : Noark5StructureBaseTest
     {
         private readonly TestId _id = new TestId(TestId.TestKind.Noark5, 3);
+
+        private static readonly Regex QuotedText = new("'[^']*'");
 
         private readonly List<TestResult> _testResults = new List<TestResult>();
 
@@ -70,9 +73,21 @@ namespace Arkivverket.Arkade.Core.Testing.Noark5.Structure
                         validationResult.NumberOfErrorsOfOtherKinds),
                     validationResult.NumberOfErrorsOfOtherKinds));
 
-            foreach (XmlValidationErrorGroup errorGroup in validationResult.ErrorGroups)
+            foreach (XmlValidationErrorGroup errorGroup in OrderByKindOfError(validationResult.ErrorGroups))
                 _testResults.Add(new TestResult(ResultType.Error, new Location(fileName, errorGroup.LineNumbers),
                     Describe(errorGroup), errorGroup.NumberOfErrors));
+        }
+
+        /// <summary>
+        /// Puts error groups of the same kind next to each other, e.g. invalid dates in different elements. The kind
+        /// is the message without the quoted names. Kinds, and groups of one kind, keep the order they were found in.
+        /// </summary>
+        internal static IEnumerable<XmlValidationErrorGroup> OrderByKindOfError(
+            IEnumerable<XmlValidationErrorGroup> errorGroups)
+        {
+            return errorGroups
+                .GroupBy(errorGroup => QuotedText.Replace(errorGroup.MessageWithoutValue, string.Empty))
+                .SelectMany(errorGroupsOfOneKind => errorGroupsOfOneKind);
         }
 
         internal static string Describe(XmlValidationErrorGroup errorGroup)
