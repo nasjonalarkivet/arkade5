@@ -99,6 +99,9 @@ public class InputDiasPackage : DiasPackage
 
 public class OutputDiasPackage : DiasPackage
 {
+    // Presentation of the accompanying test report only; not a limit on testing or METS metadata.
+    public int TestResultDisplayLimit { get; init; } = 100;
+
     public OutputDiasPackage(PackageType packageType, ArchiveMetadata archiveMetadata, DirectoryInfo locationForWorkingDirectory)
     {
         Id = Uuid.Random();
