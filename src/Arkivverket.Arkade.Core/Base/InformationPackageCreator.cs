@@ -53,7 +53,7 @@ namespace Arkivverket.Arkade.Core.Base
             {
                 var outputDirectory = new DirectoryInfo(outputDirectoryPath);
                 
-                TestReportGeneratorRunner.RunAllGenerators(archive, outputDirectory, 100 /*TODO: fix!*/, outputDiasPackage, out DirectoryInfo reportsDirectory);
+                TestReportGeneratorRunner.RunAllGenerators(archive, outputDirectory, outputDiasPackage.TestResultDisplayLimit, outputDiasPackage, out DirectoryInfo reportsDirectory);
         
                 if (archive is SiardArchive)
                     File.Copy(

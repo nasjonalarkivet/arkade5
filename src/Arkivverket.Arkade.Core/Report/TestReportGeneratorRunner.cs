@@ -23,7 +23,7 @@ namespace Arkivverket.Arkade.Core.Report
             foreach (TestReportFormat testReportFormat in Enum.GetValues<TestReportFormat>())
             {
                 string testReportFullName = string.Format(extensionReadyTestReportFullName, testReportFormat);
-                using FileStream fileStream = new FileInfo(testReportFullName).OpenWrite();
+                using FileStream fileStream = File.Create(testReportFullName);
                 IReportGenerator reportGenerator = GetReportGenerator(testReportFormat, testResultDisplayLimit);
                 reportGenerator.Generate(testReport, fileStream);
             }

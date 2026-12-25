@@ -156,7 +156,7 @@ namespace Arkivverket.Arkade.CLI
                 bool testSuccess = Test(options.OutputDirectory, options.TestResultDisplayLimit, archive,
                     createStandAloneTestReport: false);
 
-                bool packSuccess = Pack(options.MetadataFile, options.InformationPackageType, archive, options.OutputDirectory, GetSupportedLanguage(options.OutputLanguage), options.PerformFileFormatAnalysis);
+                bool packSuccess = Pack(options.MetadataFile, options.InformationPackageType, archive, options.OutputDirectory, GetSupportedLanguage(options.OutputLanguage), options.PerformFileFormatAnalysis, options.TestResultDisplayLimit);
 
                 LogFinishedStatus(command, RanWithoutErrors(archive) && testSuccess && packSuccess);
             }
@@ -316,9 +316,12 @@ namespace Arkivverket.Arkade.CLI
             return true;
         }
 
-        private static bool Pack(string metadataFile, string packageType, Archive archive, string outputDirectory, SupportedLanguage outputLanguage, bool generateFileFormatInfo)
+        private static bool Pack(string metadataFile, string packageType, Archive archive, string outputDirectory, SupportedLanguage outputLanguage, bool generateFileFormatInfo, int testResultDisplayLimit = 100)
         {
-            archive.OutputDiasPackage = new OutputDiasPackage(InformationPackageCreator.ParsePackageType(packageType), MetadataLoader.Load(metadataFile), archive.ProcessingDirectory);
+            archive.OutputDiasPackage = new OutputDiasPackage(InformationPackageCreator.ParsePackageType(packageType), MetadataLoader.Load(metadataFile), archive.ProcessingDirectory)
+            {
+                TestResultDisplayLimit = testResultDisplayLimit
+            };
 
             Arkade.CreatePackage(archive, outputLanguage, generateFileFormatInfo, outputDirectory);
 

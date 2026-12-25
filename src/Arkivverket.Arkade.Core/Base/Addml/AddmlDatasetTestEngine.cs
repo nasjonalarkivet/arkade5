@@ -14,8 +14,8 @@ namespace Arkivverket.Arkade.Core.Base.Addml
         private readonly AddmlProcessRunner _addmlProcessRunner;
         private readonly FlatFileReaderFactory _flatFileReaderFactory;
         private readonly IStatusEventHandler _statusEventHandler;
-        private readonly List<TestResult> _testResultsFailedRecordsList = new List<TestResult>();
-        private const int MaxNumberOfSingleReportedFieldDelimiterErrors = 25;
+        // Only the live status pane/log is throttled. Reports can be requested later with any limit.
+        private const int MaxIndividualDelimiterStatusMessagesPerFile = 25;
         private readonly ITestProgressReporter _testProgressReporter;
 
         public AddmlDatasetTestEngine(FlatFileReaderFactory flatFileReaderFactory, AddmlProcessRunner addmlProcessRunner,
@@ -29,6 +29,7 @@ namespace Arkivverket.Arkade.Core.Base.Addml
 
         public TestSuite RunTestsOnArchive(Archive archive)
         {
+            var failedRecords = new List<TestResult>();
             var addmlDefinitionTestedArchive = (AddmlDefinitionTestedArchive)archive;
             
             _testProgressReporter.Begin(archive.ArchiveType);
@@ -92,17 +93,12 @@ namespace Arkivverket.Arkade.Core.Base.Addml
                     {
                         numberOfRecordsWithFieldDelimiterError++;
 
-                        if (numberOfRecordsWithFieldDelimiterError <= MaxNumberOfSingleReportedFieldDelimiterErrors)
+                        string failedRecordErrorMessage = string.Format(AddmlMessages.FailedRecordErrorMessage, exception.Message, exception.RecordData);
+                        failedRecords.Add(new TestResult(ResultType.Error,
+                            new Location(file.GetName(), long.Parse(exception.RecordNumber)), failedRecordErrorMessage));
+
+                        if (numberOfRecordsWithFieldDelimiterError <= MaxIndividualDelimiterStatusMessagesPerFile)
                         {
-                            string failedRecordErrorMessage = string.Format(AddmlMessages.FailedRecordErrorMessage, exception.Message, exception.RecordData);
-
-                            _testResultsFailedRecordsList.Add(new TestResult(ResultType.Error,
-                                new Location(file.GetName() + (string.IsNullOrWhiteSpace(exception.RecordName)
-                                    ? " - " + exception.RecordName
-                                    : string.Empty), int.Parse(exception.RecordNumber)),
-                                failedRecordErrorMessage)
-                            );
-
                             _statusEventHandler.RaiseEventOperationMessage(
                                 string.Format(AddmlMessages.FailedRecordErrorIdentifier, file.GetName(), recordEnumerator.RecordNumber, numberOfRecordsWithFieldDelimiterError),
                                 failedRecordErrorMessage,
@@ -131,9 +127,9 @@ namespace Arkivverket.Arkade.Core.Base.Addml
 
                 if (numberOfRecordsWithFieldDelimiterError > 0)
                 {
-                    _testResultsFailedRecordsList.Add(new TestResult(ResultType.ErrorGroup, new Location(file.GetName()),
-                        string.Format(AddmlMessages.TotalAmountOfRecordsWithFieldDelimiterErrorResultText, numberOfRecordsWithFieldDelimiterError),
-                        numberOfRecordsWithFieldDelimiterError)
+                    // All individual rows are present. This per-file subtotal contributes no additional errors.
+                    failedRecords.Add(new TestResult(ResultType.ErrorGroup, new Location(file.GetName()),
+                        string.Format(AddmlMessages.TotalAmountOfRecordsWithFieldDelimiterErrorResultText, numberOfRecordsWithFieldDelimiterError))
                     );
                 }
 
@@ -150,7 +146,7 @@ namespace Arkivverket.Arkade.Core.Base.Addml
             TestSuite testSuite = _addmlProcessRunner.GetTestSuite();
 
             testSuite.AddTestRun(new AH_02_ControlExtraOrMissingFiles(addmlDefinition, addmlDefinitionTestedArchive).GetTestRun());
-            testSuite.AddTestRun(new AH_03_ControlRecordAndFieldDelimiters(_testResultsFailedRecordsList).GetTestRun());
+            testSuite.AddTestRun(new AH_03_ControlRecordAndFieldDelimiters(failedRecords).GetTestRun());
 
             archive.TestSession.TestSummary = new TestSummary((int) fileCounter, numberOfProcessedRecords,
                 testSuite.TestRuns.Count(), testSuite.FindNumberOfErrors(), 0);

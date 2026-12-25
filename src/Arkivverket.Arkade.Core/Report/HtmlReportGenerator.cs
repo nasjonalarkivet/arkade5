@@ -1,18 +1,16 @@
 using System;
-using System.Collections.Generic;
 using Arkivverket.Arkade.Core.Base;
 using Arkivverket.Arkade.Core.Testing;
 using Arkivverket.Arkade.Core.Util;
 using System.IO;
-using System.Linq;
 using Arkivverket.Arkade.Core.Base.Archives;
 
 namespace Arkivverket.Arkade.Core.Report
 {
     public class HtmlReportGenerator : IReportGenerator
     {
-        private static int _testResultDisplayLimit;
-        private static ArchiveType _archiveType;
+        private readonly int _testResultDisplayLimit;
+        private ArchiveType _archiveType;
 
         public HtmlReportGenerator(int testResultDisplayLimit)
         {
@@ -31,7 +29,7 @@ namespace Arkivverket.Arkade.Core.Report
             streamWriter.Flush();
         }
 
-        private static void Body(TestReport testReport, StreamWriter stream)
+        private void Body(TestReport testReport, StreamWriter stream)
         {
             stream.WriteLine(@"<body>");
             stream.WriteLine(@"");
@@ -74,7 +72,7 @@ namespace Arkivverket.Arkade.Core.Report
             stream.WriteLine(@""" class=""img-responsive"" alt=""Nasjonalarkivet"" width=""381"" height=""128"" />");
         }
 
-        private static void Test(ExecutedTest test, StreamWriter stream)
+        private void Test(ExecutedTest test, StreamWriter stream)
         {
             stream.WriteLine(@"    <div class=""test"">");
             stream.WriteLine($@"       <h3 id=""{test.TestId}"">");
@@ -124,7 +122,7 @@ namespace Arkivverket.Arkade.Core.Report
             stream.WriteLine(@"            </colgroup>");
         }
 
-        private static void WriteResults(ResultSet resultSet, TextWriter stream, int level = 0)
+        private void WriteResults(ResultSet resultSet, TextWriter stream, int level = 0)
         {
             switch (level)
             {
@@ -146,12 +144,19 @@ namespace Arkivverket.Arkade.Core.Report
                     break;
             }
 
-            IEnumerable<Result> resultsToDisplay = _testResultDisplayLimit == -1
-                ? resultSet.Results
-                : resultSet.Results.Take(_testResultDisplayLimit);
-
-            foreach (Result result in resultsToDisplay)
+            int displayed = 0, omitted = 0;
+            foreach (Result result in resultSet.Results)
             {
+                // File totals describe the detail rows; they must neither consume a slot nor disappear.
+                if (result.ResultType != ResultType.ErrorGroup)
+                {
+                    if (_testResultDisplayLimit != -1 && displayed >= _testResultDisplayLimit)
+                    {
+                        omitted++;
+                        continue;
+                    }
+                    displayed++;
+                }
                 stream.WriteLine(@"            <tr>");
                 if (_archiveType.Equals(ArchiveType.Siard))
                     stream.WriteLine(@"                <td><a href='" + result.Location.String + "'>" + result.Location.String + "</a></td>");
@@ -163,11 +168,11 @@ namespace Arkivverket.Arkade.Core.Report
                 stream.WriteLine(@"            </tr>");
             }
 
-            if (_testResultDisplayLimit > 0 && resultSet.Results.Count > _testResultDisplayLimit)
+            if (_testResultDisplayLimit > 0 && omitted > 0)
             {
                 string moreResultsMessage = string.Format(
                     Resources.Report.TestMoreResultsOfSameKind,
-                    resultSet.Results.Count - _testResultDisplayLimit
+                    omitted
                 );
 
                 stream.WriteLine(@"            <tr>");
@@ -205,7 +210,7 @@ namespace Arkivverket.Arkade.Core.Report
             return input.Replace("\n", "<br/>");
         }
 
-        private static void Summary(TestReport testReport, StreamWriter stream)
+        private void Summary(TestReport testReport, StreamWriter stream)
         {
             stream.WriteLine(@"    <div class=""summary"">");
             stream.WriteLine(@"    <div class=""jumbotron"">");
